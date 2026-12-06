@@ -14,12 +14,12 @@ Every source published by this repository, with the exact version in the manifes
 
 | | Count | Sources |
 |:--|--:|:--|
-| 🟢 Ready to use | 13 | No settings, no credentials. |
+| 🟢 Ready to use | 14 | No settings, no credentials. |
 | 🔵 Ready with defaults | 8 | Settings exist and every default works. |
 | 🟡 Optional credentials | 1 | Works as installed; a key unlocks extra hosts. |
 | 🟠 Requires configuration | 2 | A URL or add-on list must be entered. |
 | 🔴 Requires an account or server | 1 | Needs your own server and login. |
-| **Total** | **25** | 19 anime · 6 movie and TV |
+| **Total** | **26** | 20 anime · 6 movie and TV |
 
 ---
 
@@ -52,6 +52,7 @@ Every source published by this repository, with the exact version in the manifes
 | [AnimeGG](#animegg) | anime | en | `1.0.2` | 🔵 Ready with defaults | AnimeGG catalogue that returns a direct progressive MP4. |
 | [AnimeAV1](#animeav1) | anime | es | `1.0.1` | 🔵 Ready with defaults | AnimeAV1 catalogue in Spanish with VOE and YourUpload playback. |
 | [CineStream](#cinestream) | movie | en | `1.2.0` | 🟡 Optional credentials | An aggregate movie and TV source covering 62 HTTP providers plus Wyzie Subs. |
+| [AoiFansub](#aoifansub) | anime | ro | `1.0.0` | 🟢 Ready to use | Romanian anime fansub catalogue with multi-host HLS and MP4 extraction. |
 
 ---
 
@@ -260,7 +261,7 @@ All enabled providers run concurrently under a hard 18 second playback budget, a
 
 ---
 
-## Anime sources (19)
+## Anime sources (20)
 
 ### AnimeSuge
 
@@ -660,6 +661,26 @@ Resolves VOE HLS and YourUpload MP4 embeds down to real media URLs. When only a 
 **Limitations**
 
 - The catalogue is Spanish-language only.
+
+### AoiFansub
+
+`id: aoifansub` · `v1.0.0` · anime · ro · not flagged NSFW
+
+| Field | Value |
+|:--|:--|
+| **Purpose** | Romanian anime fansub catalogue with multi-host HLS and MP4 extraction. |
+| **Metadata** | AoiFansub's own catalogue, carrying MyAnimeList ids for tracker sync on MAL-linked titles. |
+| **Setup** | 🟢 Ready to use — No settings and no credentials. |
+| **Settings** | none |
+
+**Behaviour**
+
+Resolves all working episode mirrors concurrently across Vidmoly, VOE, Rumble, Sendvid, Mp4upload, MxDrop and Streamtape with the required Referer/Origin headers, skipping dead or browser-only mirrors such as Abyss without failing the episode, and extracts external subtitle tracks whenever a host exposes them.
+
+**Limitations**
+
+- Most AoiFansub uploads carry burned-in Romanian subtitles rather than separate soft-subtitle files.
+- Abyss embeds require a full browser WebCrypto runtime and are skipped when other mirrors are present.
 
 ---
 

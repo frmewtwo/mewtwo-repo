@@ -331,6 +331,18 @@
         "Real-player playback could not be verified in the porting environment. HTTP-level extraction is covered by tests; in-app playback should be confirmed on a real device."
       ],
       "licence": "GPL-3.0"
+    },
+    "aoifansub": {
+      "purpose": "Romanian anime fansub catalogue with multi-host HLS and MP4 extraction.",
+      "metadata": "AoiFansub's own catalogue, carrying MyAnimeList ids for tracker sync on MAL-linked titles.",
+      "setup": "ready",
+      "setupNote": "No settings and no credentials.",
+      "credentials": [],
+      "behaviour": "Resolves all working episode mirrors concurrently across Vidmoly, VOE, Rumble, Sendvid, Mp4upload, MxDrop and Streamtape with the required Referer/Origin headers, skipping dead or browser-only mirrors such as Abyss without failing the episode, and extracts external subtitle tracks whenever a host exposes them.",
+      "limitations": [
+        "Most AoiFansub uploads carry burned-in Romanian subtitles rather than separate soft-subtitle files.",
+        "Abyss embeds require a full browser WebCrypto runtime and are skipped when other mirrors are present."
+      ]
     }
   }
 }

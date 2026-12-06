@@ -1614,6 +1614,16 @@
         "default": false
       }
     ]
+  },
+  {
+    "id": "aoifansub",
+    "name": "AoiFansub",
+    "version": "1.0.0",
+    "type": "anime",
+    "lang": "ro",
+    "file": "providers/aoifansub.js",
+    "logo": "https://aoifansub.ro/storage/uploads/logos/6b0f25971f8c4_aoilogo.jpg",
+    "nsfw": false
   }
 ]
 }
