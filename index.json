@@ -1624,6 +1624,17 @@
     "file": "providers/aoifansub.js",
     "logo": "https://aoifansub.ro/storage/uploads/logos/6b0f25971f8c4_aoilogo.jpg",
     "nsfw": false
+  },
+  {
+    "id": "hpack",
+    "name": "H-Pack (8-in-1)",
+    "version": "1.2.2",
+    "type": "anime",
+    "lang": "en",
+    "file": "providers/hpack.js",
+    "logo": "https://oppai.stream/assets/logo/favicon-32x32.png",
+    "nsfw": true,
+    "settings": []
   }
 ]
 }

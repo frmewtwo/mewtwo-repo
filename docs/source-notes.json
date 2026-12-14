@@ -343,6 +343,21 @@
         "Most AoiFansub uploads carry burned-in Romanian subtitles rather than separate soft-subtitle files.",
         "Abyss embeds require a full browser WebCrypto runtime and are skipped when other mirrors are present."
       ]
+    },
+    "hpack": {
+      "purpose": "An eight-site adult anime catalogue that searches Oppai.stream, Hanimu, Hentaimama, HStream, HentaiOcean, Haho, HentaiBros and Hentaverse as one source and merges matches by title.",
+      "metadata": "Each of the eight independently operated sites supplies its own catalogue and metadata; H-Pack only reads public pages and the public Hentaverse API.",
+      "setup": "ready",
+      "setupNote": "No settings and no credentials. This source is flagged NSFW and carries adult-only material.",
+      "credentials": [],
+      "behaviour": "Kindly contributed by ajisth69 (https://github.com/ajisth69). Home, popular and search fan out to all eight hosts under a bounded deadline, then merge duplicates by normalized title into a single multi:// reference URL; a detail lookup re-resolves the title on each host and merges episodes, genres and artwork. Playback is resolved per host at request time with the required Referer and Origin headers and is never cached. Uncensored releases are tagged automatically.",
+      "limitations": [
+        "NSFW: contains adult material. Only enable it if such content is legal where you live and you are of legal age.",
+        "All eight hosts are third-party services: any of them can change layout or disappear without notice. A single dead host does not stop the others.",
+        "Search relies on each site's own server-side filtering, and the merged home row can include titles from every host.",
+        "No account or credential is used, so region blocks and age gates applied by a host cannot be bypassed."
+      ],
+      "credit": "H-Pack was created and generously shared by ajisth69 — https://github.com/ajisth69"
     }
   }
 }

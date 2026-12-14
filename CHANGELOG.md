@@ -2,6 +2,8 @@
 
 ## Unreleased — repository
 
+- **Add the H-Pack (8-in-1) source, kindly contributed by [@ajisth69](https://github.com/ajisth69).** `providers/hpack.js` (`v1.2.2`) combines Oppai.stream, Hanimu.tv, Hentaimama, HStream.moe, HentaiOcean, Haho.moe, HentaiBros and Hentaverse into one anime source with merged results, uncensored tagging and per-site playback resolution. It is the repository's first source flagged `NSFW`, needs no settings or credentials, and is registered in `index.json` (27 sources: 21 anime, 6 movie and TV). No other source or provider file was modified. A huge thank-you to Ajisth for this great pack — credit is preserved in the README, the source catalogue and the third-party notices.
+- **Rewrite the README** with a prominent thank-you to ajisth69, an install quick start, explicit adult-content and credential safety guidance, and a credits and licensing section.
 - **Remove the Mewstream source.** `providers/mewstream.js` and its two test files are deleted and the `mewstream` entry is removed from `index.json`, taking the repository from 26 published sources to 25 (19 anime, 6 movie and TV). CineStream is untouched and keeps all 63 of its own providers — the two were independent, and nothing in `providers/cinestream.js` referenced Mewstream.
 - Regenerate `docs/EXTENSIONS.md` and the README source badge from the manifest, and drop the Mewstream prose from `docs/FAQ.md`, `docs/GETTING_STARTED.md`, `docs/INSTALLATION.md`, `docs/SOURCE_CONFIGURATION.md`, `docs/TROUBLESHOOTING.md` and `THIRD_PARTY_NOTICES.md`.
 - Correct the stale CineStream provider counts in the documentation (58 HTTP providers / 59 providers → 62 HTTP providers / 63 providers).

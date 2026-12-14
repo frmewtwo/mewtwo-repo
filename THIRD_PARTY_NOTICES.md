@@ -24,6 +24,7 @@ The per-licence notices themselves are **not** consolidated away — each one is
 | Site favicons | `index.json` (most source logos) | Resolved at request time from the site being referenced | Hotlinked, not redistributed |
 | AIOStreams logo | `index.json` (`aiostreams` logo) | Owned by the AIOStreams project | Hotlinked, not redistributed |
 | CineStream icon | `index.json` (`cinestream` logo) | **GPL-3.0** (upstream project) | Covered by the GPL-3.0 notice |
+| H-Pack (8-in-1) | `providers/hpack.js` | Contributed by **ajisth69**; no separate upstream licence file was supplied | Attribution preserved here and in the README |
 
 ---
 
@@ -34,6 +35,19 @@ The per-licence notices themselves are **not** consolidated away — each one is
 Both files retain their `SPDX-License-Identifier: Apache-2.0` headers and the upstream attribution comments. The licence text is in [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0) and the attribution is in [NOTICE-YUZONO-ANIME-EXTENSIONS.md](NOTICE-YUZONO-ANIME-EXTENSIONS.md).
 
 These two files are Apache-2.0. They are not relicensed by anything else in this repository, and they do not relicense anything else in it.
+
+## Contributed source — H-Pack (8-in-1)
+
+`providers/hpack.js` (`v1.2.2`) was created and generously shared by
+**[ajisth69](https://github.com/ajisth69)**. His authorship is acknowledged with
+thanks in the [README](README.md#credits-and-attribution), the
+[changelog](CHANGELOG.md) and the [source catalogue](docs/EXTENSIONS.md). It is
+registered as the `hpack` source in `index.json`.
+
+No separate licence text accompanied the contribution, so none is asserted on
+the author's behalf here. The repository's own additions around the provider
+(the CommonJS bridge and the Node-safe helper in that file) are covered by this
+repository's MIT licence; the author's work remains his.
 
 ## GPL-3.0 — CineStream CloudStream extension
 

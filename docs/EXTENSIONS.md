@@ -14,12 +14,12 @@ Every source published by this repository, with the exact version in the manifes
 
 | | Count | Sources |
 |:--|--:|:--|
-| 🟢 Ready to use | 14 | No settings, no credentials. |
+| 🟢 Ready to use | 15 | No settings, no credentials. |
 | 🔵 Ready with defaults | 8 | Settings exist and every default works. |
 | 🟡 Optional credentials | 1 | Works as installed; a key unlocks extra hosts. |
 | 🟠 Requires configuration | 2 | A URL or add-on list must be entered. |
 | 🔴 Requires an account or server | 1 | Needs your own server and login. |
-| **Total** | **26** | 20 anime · 6 movie and TV |
+| **Total** | **27** | 21 anime · 6 movie and TV |
 
 ---
 
@@ -53,6 +53,7 @@ Every source published by this repository, with the exact version in the manifes
 | [AnimeAV1](#animeav1) | anime | es | `1.0.1` | 🔵 Ready with defaults | AnimeAV1 catalogue in Spanish with VOE and YourUpload playback. |
 | [CineStream](#cinestream) | movie | en | `1.2.0` | 🟡 Optional credentials | An aggregate movie and TV source covering 62 HTTP providers plus Wyzie Subs. |
 | [AoiFansub](#aoifansub) | anime | ro | `1.0.0` | 🟢 Ready to use | Romanian anime fansub catalogue with multi-host HLS and MP4 extraction. |
+| [H-Pack (8-in-1)](#h-pack-8-in-1) | anime | en | `1.2.2` | 🟢 Ready to use | An eight-site adult anime catalogue that searches Oppai.stream, Hanimu, Hentaimama, HStream, HentaiOcean, Haho, HentaiBros and Hentaverse as one source and merges matches by title. |
 
 ---
 
@@ -261,7 +262,7 @@ All enabled providers run concurrently under a hard 18 second playback budget, a
 
 ---
 
-## Anime sources (20)
+## Anime sources (21)
 
 ### AnimeSuge
 
@@ -681,6 +682,28 @@ Resolves all working episode mirrors concurrently across Vidmoly, VOE, Rumble, S
 
 - Most AoiFansub uploads carry burned-in Romanian subtitles rather than separate soft-subtitle files.
 - Abyss embeds require a full browser WebCrypto runtime and are skipped when other mirrors are present.
+
+### H-Pack (8-in-1)
+
+`id: hpack` · `v1.2.2` · anime · en · NSFW flagged
+
+| Field | Value |
+|:--|:--|
+| **Purpose** | An eight-site adult anime catalogue that searches Oppai.stream, Hanimu, Hentaimama, HStream, HentaiOcean, Haho, HentaiBros and Hentaverse as one source and merges matches by title. |
+| **Metadata** | Each of the eight independently operated sites supplies its own catalogue and metadata; H-Pack only reads public pages and the public Hentaverse API. |
+| **Setup** | 🟢 Ready to use — No settings and no credentials. This source is flagged NSFW and carries adult-only material. |
+| **Settings** | none |
+
+**Behaviour**
+
+Kindly contributed by ajisth69 (https://github.com/ajisth69). Home, popular and search fan out to all eight hosts under a bounded deadline, then merge duplicates by normalized title into a single multi:// reference URL; a detail lookup re-resolves the title on each host and merges episodes, genres and artwork. Playback is resolved per host at request time with the required Referer and Origin headers and is never cached. Uncensored releases are tagged automatically.
+
+**Limitations**
+
+- NSFW: contains adult material. Only enable it if such content is legal where you live and you are of legal age.
+- All eight hosts are third-party services: any of them can change layout or disappear without notice. A single dead host does not stop the others.
+- Search relies on each site's own server-side filtering, and the merged home row can include titles from every host.
+- No account or credential is used, so region blocks and age gates applied by a host cannot be bypassed.
 
 ---
 
