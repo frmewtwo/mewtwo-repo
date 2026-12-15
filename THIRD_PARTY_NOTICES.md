@@ -25,6 +25,7 @@ The per-licence notices themselves are **not** consolidated away — each one is
 | AIOStreams logo | `index.json` (`aiostreams` logo) | Owned by the AIOStreams project | Hotlinked, not redistributed |
 | CineStream icon | `index.json` (`cinestream` logo) | **GPL-3.0** (upstream project) | Covered by the GPL-3.0 notice |
 | H-Pack (8-in-1) | `providers/hpack.js` | Contributed by **ajisth69**; no separate upstream licence file was supplied | Attribution preserved here and in the README |
+| Native anime providers (AnimeHeaven, KickAssAnime, 2DHive, Zoko) | `providers/animeheaven.js`, `providers/kickassanime.js`, `providers/2dhive.js`, `providers/zoko.js` | This repository's MIT licence | Independently implemented against the sites' public pages/APIs; no code copied from reference player projects. Site favicons are hotlinked (see the favicon row above) |
 
 ---
 

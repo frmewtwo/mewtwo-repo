@@ -1635,6 +1635,201 @@
     "logo": "https://oppai.stream/assets/logo/favicon-32x32.png",
     "nsfw": true,
     "settings": []
+  },
+  {
+    "id": "animeheaven",
+    "name": "AnimeHeaven",
+    "version": "1.0.1",
+    "type": "anime",
+    "lang": "en",
+    "file": "providers/animeheaven.js",
+    "logo": "https://www.google.com/s2/favicons?sz=256&domain=animeheaven.me",
+    "nsfw": false,
+    "settings": [
+      {
+        "key": "requestTimeoutMs",
+        "label": "Request timeout",
+        "description": "Maximum wait for each AnimeHeaven catalogue or player request.",
+        "type": "enum",
+        "default": "12000",
+        "options": [
+          {
+            "value": "6000",
+            "label": "6 seconds"
+          },
+          {
+            "value": "12000",
+            "label": "12 seconds"
+          },
+          {
+            "value": "18000",
+            "label": "18 seconds"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kickassanime",
+    "name": "KickAssAnime",
+    "version": "1.0.1",
+    "type": "anime",
+    "lang": "en",
+    "file": "providers/kickassanime.js",
+    "logo": "https://www.google.com/s2/favicons?sz=256&domain=kaa.lt",
+    "nsfw": false,
+    "settings": [
+      {
+        "key": "audioMode",
+        "label": "Audio tracks",
+        "description": "Show both subbed and dubbed episodes when available, or filter to one track.",
+        "type": "enum",
+        "default": "both",
+        "options": [
+          {
+            "value": "both",
+            "label": "Sub and dub"
+          },
+          {
+            "value": "sub",
+            "label": "Sub only"
+          },
+          {
+            "value": "dub",
+            "label": "Dub only"
+          }
+        ]
+      },
+      {
+        "key": "requestTimeoutMs",
+        "label": "Request timeout",
+        "description": "Maximum wait for each KickAssAnime API request.",
+        "type": "enum",
+        "default": "12000",
+        "options": [
+          {
+            "value": "6000",
+            "label": "6 seconds"
+          },
+          {
+            "value": "12000",
+            "label": "12 seconds"
+          },
+          {
+            "value": "18000",
+            "label": "18 seconds"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2dhive",
+    "name": "2DHive",
+    "version": "1.0.1",
+    "type": "anime",
+    "lang": "en",
+    "file": "providers/2dhive.js",
+    "logo": "https://www.google.com/s2/favicons?sz=256&domain=2dhive.com",
+    "nsfw": false,
+    "settings": [
+      {
+        "key": "audioMode",
+        "label": "Audio tracks",
+        "description": "Show both subbed and dubbed episodes when available, or filter to one track.",
+        "type": "enum",
+        "default": "both",
+        "options": [
+          {
+            "value": "both",
+            "label": "Sub and dub"
+          },
+          {
+            "value": "sub",
+            "label": "Sub only"
+          },
+          {
+            "value": "dub",
+            "label": "Dub only"
+          }
+        ]
+      },
+      {
+        "key": "requestTimeoutMs",
+        "label": "Request timeout",
+        "description": "Maximum wait for each 2DHive or player request.",
+        "type": "enum",
+        "default": "12000",
+        "options": [
+          {
+            "value": "6000",
+            "label": "6 seconds"
+          },
+          {
+            "value": "12000",
+            "label": "12 seconds"
+          },
+          {
+            "value": "18000",
+            "label": "18 seconds"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zoko",
+    "name": "Zoko",
+    "version": "1.0.2",
+    "type": "anime",
+    "lang": "en",
+    "file": "providers/zoko.js",
+    "logo": "https://www.google.com/s2/favicons?sz=256&domain=zokoanime.video",
+    "nsfw": false,
+    "settings": [
+      {
+        "key": "audioMode",
+        "label": "Audio tracks",
+        "description": "Show both subbed and dubbed episodes when available, or filter to one track.",
+        "type": "enum",
+        "default": "both",
+        "options": [
+          {
+            "value": "both",
+            "label": "Sub and dub"
+          },
+          {
+            "value": "sub",
+            "label": "Sub only"
+          },
+          {
+            "value": "dub",
+            "label": "Dub only"
+          }
+        ]
+      },
+      {
+        "key": "requestTimeoutMs",
+        "label": "Request timeout",
+        "description": "Maximum wait for each AniList or Zoko request.",
+        "type": "enum",
+        "default": "12000",
+        "options": [
+          {
+            "value": "6000",
+            "label": "6 seconds"
+          },
+          {
+            "value": "12000",
+            "label": "12 seconds"
+          },
+          {
+            "value": "18000",
+            "label": "18 seconds"
+          }
+        ]
+      }
+    ]
   }
 ]
 }

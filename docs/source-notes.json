@@ -358,6 +358,54 @@
         "No account or credential is used, so region blocks and age gates applied by a host cannot be bypassed."
       ],
       "credit": "H-Pack was created and generously shared by ajisth69 — https://github.com/ajisth69"
+    },
+    "animeheaven": {
+      "purpose": "AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles.",
+      "metadata": "AnimeHeaven's own catalogue pages.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Only a request-timeout setting exists, and its default already works.",
+      "credentials": [],
+      "behaviour": "Episode anchors carry a per-episode gate key that the site's own script stores as a cookie; the provider sends that same page-derived cookie value over ordinary HTTPS and reads the native MP4 source URLs from the gate response, ignoring the commented-out intro/bot sources the page also ships. Streams are resolved fresh on every request, de-duplicated across mirrors, and labelled sub with no subtitle tracks because the subtitles are burned in. Transient connection resets are retried a bounded number of times.",
+      "limitations": [
+        "Subtitles are hardcoded into the MP4 files; there are no separate subtitle tracks to toggle.",
+        "The upstream host frequently resets connections, so catalogue loads can be slower than other sources."
+      ]
+    },
+    "kickassanime": {
+      "purpose": "KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks.",
+      "metadata": "KickAssAnime's own public JSON API for catalogue, languages and paged episode lists.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search is a POST to /api/search; detail reads /show/<slug>, available audio languages come from /show/<slug>/language, and episodes are paged per language. Each episode lists player servers; the cat-player embed page carries the HLS manifest and subtitle tracks, returned with the Referer/Origin headers its CDN requires. The master playlist preserves adaptive renditions and its audio group, so quality and multi-audio selection stay with the player.",
+      "limitations": [
+        "Episode lists are fetched per audio language; very long-running shows take longer to open."
+      ]
+    },
+    "2dhive": {
+      "purpose": "2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers.",
+      "metadata": "2DHive's own catalogue pages and /api/search, keyed by MAL id.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page, with any episodes past the SSR rail's first chunk synthesized up to the total the page reports (playback is addressed by global MAL number). Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.",
+      "limitations": [
+        "The BabaStream and ani.pm servers listed by 2DHive are deliberately not used: BabaStream gates resolution behind a proof-of-work CAPTCHA and ani.pm behind a partner-player session.",
+        "Dub episodes that MegaPlay does not carry return no streams instead of falling back to the sub track."
+      ]
+    },
+    "zoko": {
+      "purpose": "AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers.",
+      "metadata": "AniList's public GraphQL API for discovery (with idMal mapping); Zoko's embed player for streams.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. Identical concurrent GraphQL calls share one request, and AniList rate-limit (429) or transient failures retry with bounded backoff honouring Retry-After, instead of failing the screen. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.",
+      "limitations": [
+        "Titles AniList cannot map to a MyAnimeList id are not listed, because the embed cannot address them.",
+        "Titles Zoko does not carry return an embed 404 page and therefore no streams; the provider returns an honest empty result for those.",
+        "Episode lists are synthetic from AniList totals, so airing shows gain new episodes as AniList updates."
+      ]
     }
   }
 }
