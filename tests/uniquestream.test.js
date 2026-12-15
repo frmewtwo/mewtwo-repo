@@ -68,11 +68,16 @@ const mediaJson = {
 };
 
 let mediaCalls = 0;
+const seriesCalls = {};
 global.fetch = async (url) => {
   const target = String(url);
   if (target.includes('/api/v1/search?')) return json(searchJson);
   if (target.includes('/api/v1/videos/popular')) return json(searchJson.series);
   if (target.includes('/api/v1/videos/trending')) return json({ data: searchJson.series });
+  if (target.includes('/api/v1/series/dv_4047')) {
+    seriesCalls.dv = (seriesCalls.dv || 0) + 1;
+    return json({ ...seriesJson, content_id: 'dv_4047' });
+  }
   if (target.includes('/api/v1/series/SERIES1')) return json(seriesJson);
   if (target.includes('/api/v1/season/SEASON1/episodes')) return json(season1Json);
   if (target.includes('/api/v1/season/SEASON2/episodes')) return json(season2Json);
@@ -136,6 +141,20 @@ async function main() {
   global.__settings.uniquestream.audioMode = 'both';
 
   assert.deepEqual(await provider.getVideoSources('bogus', {}), []);
+
+  // Regression (device log): trending ids like dv_4047 were rejected as
+  // "missing series id", and concurrent detail/episodes/playback calls
+  // tripled the season fan-out (802 requests, JS queue jammed for 12s+).
+  assert.equal(provider._seriesId('dv_4047'), 'dv_4047');
+  const concurrent = await Promise.all([
+    provider.getDetail('dv_4047', {}),
+    provider.getDetail('dv_4047', {}),
+    provider.getEpisodes('dv_4047', {})
+  ]);
+  assert.equal(concurrent[0].episodes.length, 3);
+  assert.equal(concurrent[2].length, 3);
+  assert.equal(seriesCalls.dv, 1, 'concurrent detail calls must share one series fetch');
+
   console.log('UniqueStream mocked API, locale-version and freshness tests passed.');
 }
 

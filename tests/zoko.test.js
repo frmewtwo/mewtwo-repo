@@ -56,13 +56,20 @@ const zokoCfg = {
 };
 const embedHtml = '<html><body><script>window.__P = "' + zokoBlob(zokoCfg) + '";</script></body></html>';
 
+let detailFailuresLeft = 0;
 global.fetch = async (url, init) => {
   const target = String(url);
   const options = init || {};
   if (target === 'https://graphql.anilist.co' && options.method === 'POST') {
     const body = JSON.parse(options.body || '{}');
     const query = body.query || '';
-    if (query.includes('Media(id:')) return json(detailMedia);
+    if (query.includes('Media(id:')) {
+      if (detailFailuresLeft > 0) {
+        detailFailuresLeft--;
+        return new Response('rate limited', { status: 429, headers: { 'Retry-After': '0' } });
+      }
+      return json(detailMedia);
+    }
     return json(searchPage);
   }
   if (target === 'https://zokoanime.video/stream/mal/21/1/sub') return html(embedHtml);
@@ -121,6 +128,17 @@ async function main() {
   assert.equal(dub[0].audioLang, 'en');
 
   assert.deepEqual(await provider.getVideoSources('bogus', {}), []);
+
+  // Regression (device log): AniList HTTP 429 made getDetail throw and the
+  // detail screen failed to load. Rate limits now retry with backoff.
+  detailFailuresLeft = 2;
+  const retried = await provider.getDetail('999', {});
+  assert.equal(retried.malId, 21, 'detail must succeed after 429 retries');
+  assert.equal(detailFailuresLeft, 0);
+  // Movies reporting 0 episodes still have one playable part.
+  assert.equal(provider._episodeCount({ episodes: 0, format: 'MOVIE' }), 1);
+  assert.equal(provider._episodeCount({ episodes: 0, format: 'TV', nextAiringEpisode: null }), 0);
+
   console.log('Zoko mocked AniList mapping, synthetic episodes and embed-config tests passed.');
 }
 

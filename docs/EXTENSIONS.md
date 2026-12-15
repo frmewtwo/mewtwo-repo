@@ -55,10 +55,10 @@ Every source published by this repository, with the exact version in the manifes
 | [AoiFansub](#aoifansub) | anime | ro | `1.0.0` | 🟢 Ready to use | Romanian anime fansub catalogue with multi-host HLS and MP4 extraction. |
 | [H-Pack (8-in-1)](#h-pack-8-in-1) | anime | en | `1.2.2` | 🟢 Ready to use | An eight-site adult anime catalogue that searches Oppai.stream, Hanimu, Hentaimama, HStream, HentaiOcean, Haho, HentaiBros and Hentaverse as one source and merges matches by title. |
 | [AnimeHeaven](#animeheaven) | anime | en | `1.0.1` | 🔵 Ready with defaults | AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles. |
-| [UniqueStream](#uniquestream) | anime | en | `1.0.1` | 🔵 Ready with defaults | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
+| [UniqueStream](#uniquestream) | anime | en | `1.0.2` | 🔵 Ready with defaults | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
 | [KickAssAnime](#kickassanime) | anime | en | `1.0.1` | 🔵 Ready with defaults | KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks. |
 | [2DHive](#2dhive) | anime | en | `1.0.1` | 🔵 Ready with defaults | 2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers. |
-| [Zoko](#zoko) | anime | en | `1.0.1` | 🔵 Ready with defaults | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
+| [Zoko](#zoko) | anime | en | `1.0.2` | 🔵 Ready with defaults | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
 
 ---
 
@@ -736,7 +736,7 @@ Episode anchors carry a per-episode gate key that the site's own script stores a
 
 ### UniqueStream
 
-`id: uniquestream` · `v1.0.1` · anime · en · not flagged NSFW
+`id: uniquestream` · `v1.0.2` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
@@ -752,7 +752,7 @@ Episode anchors carry a per-episode gate key that the site's own script stores a
 
 **Behaviour**
 
-Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode.
+Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode. Identical concurrent requests share one fetch behind a bounded-concurrency limiter, and detail builds are shared and briefly cached, so the app's concurrent detail/episodes/playback calls cannot triple the season fan-out.
 
 **Limitations**
 
@@ -810,7 +810,7 @@ Search uses the site's JSON autocomplete endpoint; detail and episode lists come
 
 ### Zoko
 
-`id: zoko` · `v1.0.1` · anime · en · not flagged NSFW
+`id: zoko` · `v1.0.2` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
@@ -826,11 +826,12 @@ Search uses the site's JSON autocomplete endpoint; detail and episode lists come
 
 **Behaviour**
 
-Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.
+Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. Identical concurrent GraphQL calls share one request, and AniList rate-limit (429) or transient failures retry with bounded backoff honouring Retry-After, instead of failing the screen. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.
 
 **Limitations**
 
 - Titles AniList cannot map to a MyAnimeList id are not listed, because the embed cannot address them.
+- Titles Zoko does not carry return an embed 404 page and therefore no streams; the provider returns an honest empty result for those.
 - Episode lists are synthetic from AniList totals, so airing shows gain new episodes as AniList updates.
 
 ---

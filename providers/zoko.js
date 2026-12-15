@@ -7,7 +7,7 @@
 // Titles AniList cannot map to a MAL id cannot be addressed by the embed, so
 // they are filtered out rather than listed as dead rows.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'zoko';
-var VERSION = '1.0.1';
+var VERSION = '1.0.2';
 var SITE = 'https://zokoanime.video';
 var ANILIST = 'https://graphql.anilist.co';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
@@ -68,11 +68,38 @@ function _isChallenge(body) {
   return text.indexOf('just a moment') >= 0 || text.indexOf('challenges.cloudflare.com') >= 0 ||
     text.indexOf('cf-challenge') >= 0 || text.indexOf('attention required') >= 0;
 }
+function _retryAfterMs(response) {
+  var headers = (response && response.headers) || {};
+  var value = '';
+  if (typeof headers.get === 'function') {
+    try { value = headers.get('retry-after') || ''; } catch (e) { value = ''; }
+  } else {
+    Object.keys(headers).forEach(function (k) {
+      if (k.toLowerCase() === 'retry-after') value = String(headers[k] || '');
+    });
+  }
+  var seconds = parseInt(value, 10);
+  if (!isFinite(seconds) || seconds < 0) return 0;
+  return Math.min(seconds * 1000, 4000);
+}
+// AniList rate-limits bursts (HTTP 429 on device when detail/search calls
+// overlapped). Identical concurrent GraphQL calls share one request, and
+// 429s retry with bounded backoff instead of failing the whole screen.
+var _INFLIGHT = {};
 function _requestJson(url, method, jsonBody, cacheTtlMs, cacheKey) {
+  var key = cacheKey || url;
   if (cacheTtlMs) {
-    var cached = _cacheGet(cacheKey || url);
+    var cached = _cacheGet(key);
     if (cached) return Promise.resolve(cached);
   }
+  var inflightKey = (method || 'GET') + ' ' + url + ' ' + (jsonBody != null ? JSON.stringify(jsonBody) : '');
+  if (_INFLIGHT[inflightKey]) return _INFLIGHT[inflightKey];
+  var promise = _requestJsonAttempt(url, method, jsonBody, cacheTtlMs, key, 0);
+  _INFLIGHT[inflightKey] = promise;
+  promise.then(function () { delete _INFLIGHT[inflightKey]; }, function () { delete _INFLIGHT[inflightKey]; });
+  return promise;
+}
+function _requestJsonAttempt(url, method, jsonBody, cacheTtlMs, key, attempt) {
   var opts = {
     method: method || 'GET',
     headers: {
@@ -89,6 +116,11 @@ function _requestJson(url, method, jsonBody, cacheTtlMs, cacheKey) {
   return fetch(url, opts).then(function (response) {
     return _readResponse(response).then(function (body) {
       var status = Number(response && response.status || 0);
+      if (status === 429 && attempt < 3) {
+        var wait = Math.max(_retryAfterMs(response), 700 * Math.pow(2, attempt));
+        return new Promise(function (resolve) { setTimeout(resolve, wait); })
+          .then(function () { return _requestJsonAttempt(url, method, jsonBody, cacheTtlMs, key, attempt + 1); });
+      }
       if (status < 200 || status >= 300) {
         var error = new Error('Zoko HTTP ' + status + ' for ' + url);
         error.status = status;
@@ -98,9 +130,19 @@ function _requestJson(url, method, jsonBody, cacheTtlMs, cacheKey) {
       var parsed;
       try { parsed = JSON.parse(String(body || 'null')); }
       catch (e) { throw new Error('Zoko: invalid JSON response'); }
-      if (cacheTtlMs) _cachePut(cacheKey || url, parsed, cacheTtlMs);
+      if (cacheTtlMs) _cachePut(key, parsed, cacheTtlMs);
       return parsed;
     });
+  }).catch(function (err) {
+    // One retry for transient network failures; HTTP statuses already threw
+    // above with a status attached and are not retried here.
+    if (!err || !err.status) {
+      if (attempt < 1) {
+        return new Promise(function (resolve) { setTimeout(resolve, 500); })
+          .then(function () { return _requestJsonAttempt(url, method, jsonBody, cacheTtlMs, key, attempt + 1); });
+      }
+    }
+    throw err;
   });
 }
 var MEDIA_FIELDS = 'id idMal episodes seasonYear format status averageScore ' +
@@ -196,6 +238,9 @@ function _episodeCount(media) {
   if (media && media.nextAiringEpisode && Number(media.nextAiringEpisode.episode) > 1) {
     return Number(media.nextAiringEpisode.episode) - 1;
   }
+  // Movies and one-shot formats sometimes report 0/null episodes on
+  // AniList; they still have exactly one playable part.
+  if (media && (media.format === 'MOVIE' || media.format === 'OVA' || media.format === 'ONA' || media.format === 'SPECIAL')) return 1;
   return 0;
 }
 function _episode(malId, number, category) {

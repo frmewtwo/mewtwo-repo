@@ -377,7 +377,7 @@
       "setup": "ready-with-defaults",
       "setupNote": "Audio mode and request timeout both ship with working defaults.",
       "credentials": [],
-      "behaviour": "Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode.",
+      "behaviour": "Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode. Identical concurrent requests share one fetch behind a bounded-concurrency limiter, and detail builds are shared and briefly cached, so the app's concurrent detail/episodes/playback calls cannot triple the season fan-out.",
       "limitations": [
         "Some episodes are not yet encoded for every locale; unavailable locales are simply omitted.",
         "Playlists are AES-128 encrypted HLS, which the player handles natively."
@@ -412,9 +412,10 @@
       "setup": "ready-with-defaults",
       "setupNote": "Audio mode and request timeout both ship with working defaults.",
       "credentials": [],
-      "behaviour": "Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.",
+      "behaviour": "Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. Identical concurrent GraphQL calls share one request, and AniList rate-limit (429) or transient failures retry with bounded backoff honouring Retry-After, instead of failing the screen. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.",
       "limitations": [
         "Titles AniList cannot map to a MyAnimeList id are not listed, because the embed cannot address them.",
+        "Titles Zoko does not carry return an embed 404 page and therefore no streams; the provider returns an honest empty result for those.",
         "Episode lists are synthetic from AniList totals, so airing shows gain new episodes as AniList updates."
       ]
     }

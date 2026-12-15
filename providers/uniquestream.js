@@ -7,7 +7,7 @@
 // stream labelled by its actual locale; the audio-mode setting filters
 // between the original (sub) and dubbed versions.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'uniquestream';
-var VERSION = '1.0.1';
+var VERSION = '1.0.2';
 var SITE = 'https://anime.uniquestream.net';
 var API = SITE + '/api/v1';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
@@ -67,6 +67,23 @@ function _isChallenge(body) {
   return text.indexOf('just a moment') >= 0 || text.indexOf('challenges.cloudflare.com') >= 0 ||
     text.indexOf('cf-challenge') >= 0 || text.indexOf('attention required') >= 0;
 }
+// In-flight dedupe + bounded concurrency. The app routinely asks for the
+// same detail/episodes concurrently (detail screen, matcher probe, playback
+// resolve); without dedupe a 24-season show tripled to ~450 requests and
+// jammed the app's JS queue for over ten seconds. Identical concurrent
+// paths now share one request, and at most eight fetches run at once.
+var _INFLIGHT = {};
+var _ACTIVE = 0;
+var _WAITERS = [];
+function _acquire() {
+  if (_ACTIVE < 8) { _ACTIVE++; return Promise.resolve(); }
+  return new Promise(function (resolve) { _WAITERS.push(resolve); });
+}
+function _release() {
+  var next = _WAITERS.shift();
+  if (next) next();
+  else _ACTIVE--;
+}
 function _getJson(path, cacheTtlMs) {
   var url = API + path;
   var cacheKey = 'json:' + path;
@@ -74,35 +91,52 @@ function _getJson(path, cacheTtlMs) {
     var cached = _cacheGet(cacheKey);
     if (cached) return Promise.resolve(cached);
   }
-  return fetch(url, {
-    headers: {
-      'User-Agent': UA,
-      'Accept': 'application/json',
-      'Accept-Language': 'en-US,en;q=0.9',
-      'Referer': SITE + '/'
-    },
-    timeoutMs: _config().timeoutMs
-  }).then(function (response) {
-    return _readResponse(response).then(function (body) {
-      var status = Number(response && response.status || 0);
-      if (status < 200 || status >= 300) {
-        var error = new Error('UniqueStream HTTP ' + status + ' for ' + path);
-        error.status = status;
-        throw error;
-      }
-      if (_isChallenge(body)) throw new Error('UniqueStream: upstream presented a security challenge');
-      var parsed;
-      try { parsed = JSON.parse(String(body || 'null')); }
-      catch (e) { throw new Error('UniqueStream: invalid JSON response'); }
-      if (cacheTtlMs) _cachePut(cacheKey, parsed, cacheTtlMs);
-      return parsed;
+  var inflight = _INFLIGHT[path];
+  if (inflight) return inflight;
+  var promise = _acquire().then(function () {
+    return fetch(url, {
+      headers: {
+        'User-Agent': UA,
+        'Accept': 'application/json',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Referer': SITE + '/'
+      },
+      timeoutMs: _config().timeoutMs
+    }).then(function (response) {
+      return _readResponse(response).then(function (body) {
+        var status = Number(response && response.status || 0);
+        if (status < 200 || status >= 300) {
+          var error = new Error('UniqueStream HTTP ' + status + ' for ' + path);
+          error.status = status;
+          throw error;
+        }
+        if (_isChallenge(body)) throw new Error('UniqueStream: upstream presented a security challenge');
+        var parsed;
+        try { parsed = JSON.parse(String(body || 'null')); }
+        catch (e) { throw new Error('UniqueStream: invalid JSON response'); }
+        if (cacheTtlMs) _cachePut(cacheKey, parsed, cacheTtlMs);
+        return parsed;
+      });
     });
+  }).then(function (value) {
+    _release();
+    delete _INFLIGHT[path];
+    return value;
+  }, function (err) {
+    _release();
+    delete _INFLIGHT[path];
+    throw err;
   });
+  _INFLIGHT[path] = promise;
+  return promise;
 }
 function _seriesId(value) {
+  // Content ids are not always alphanumeric: trending rows use dv_4047-style
+  // ids with underscores, which a strict alphanumeric match rejected and
+  // made getDetail throw "missing series id" for those titles.
   var match = String(value || '').match(/uniquestream:\/\/series\/([^/]+)/i) ||
     String(value || '').match(/\/series\/([^/?#]+)/i) ||
-    String(value || '').match(/^([A-Za-z0-9]+)$/);
+    String(value || '').match(/^([A-Za-z0-9_-]+)$/);
   return match ? match[1] : '';
 }
 function _posterOf(item) {
@@ -210,10 +244,17 @@ function _seasonEpisodes(seasonId, seriesId, seasonNumber, expectedCount) {
     return out;
   }).catch(function () { return []; });
 }
+var _DETAIL_INFLIGHT = {};
 function getDetail(url, opts) {
   var id = _seriesId(url);
   if (!id) return Promise.reject(new Error('UniqueStream: missing series id'));
-  return _getJson('/series/' + encodeURIComponent(id), 300000).then(function (j) {
+  // The app asks for this concurrently from the detail screen, the matcher
+  // probe and playback. Share one in-flight build (and briefly cache the
+  // result) instead of rebuilding a 1,200-episode list three times.
+  var cachedDetail = _cacheGet('detail:' + id);
+  if (cachedDetail) return Promise.resolve(cachedDetail);
+  if (_DETAIL_INFLIGHT[id]) return _DETAIL_INFLIGHT[id];
+  var promise = _getJson('/series/' + encodeURIComponent(id), 300000).then(function (j) {
     if (!j || !j.content_id) throw new Error('UniqueStream returned no series data');
     var seasons = Array.isArray(j.seasons) ? j.seasons : [];
     var jobs = seasons.map(function (season) {
@@ -251,6 +292,14 @@ function getDetail(url, opts) {
       return item;
     });
   });
+  _DETAIL_INFLIGHT[id] = promise;
+  promise.then(function (value) {
+    delete _DETAIL_INFLIGHT[id];
+    _cachePut('detail:' + id, value, 300000);
+  }, function () {
+    delete _DETAIL_INFLIGHT[id];
+  });
+  return promise;
 }
 function getEpisodes(url, opts) {
   return getDetail(url, opts).then(function (detail) { return detail.episodes || []; });
@@ -347,6 +396,6 @@ if (typeof module !== 'undefined' && module.exports) {
     getHome: getHome, popular: popular, search: search,
     getDetail: getDetail, getEpisodes: getEpisodes,
     getVideoSources: getVideoSources, getStreams: getStreams, getLinks: getLinks,
-    _parseEpisode: _parseEpisode, _mediaVersions: _mediaVersions, _result: _result
+    _parseEpisode: _parseEpisode, _mediaVersions: _mediaVersions, _result: _result, _seriesId: _seriesId
   };
 }
