@@ -371,18 +371,6 @@
         "The upstream host frequently resets connections, so catalogue loads can be slower than other sources."
       ]
     },
-    "uniquestream": {
-      "purpose": "UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs.",
-      "metadata": "UniqueStream's own public JSON API (/api/v1) for catalogue, seasons and episodes.",
-      "setup": "ready-with-defaults",
-      "setupNote": "Audio mode and request timeout both ship with working defaults.",
-      "credentials": [],
-      "behaviour": "Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode. Identical concurrent requests share one fetch behind a bounded-concurrency limiter, and detail builds are shared and briefly cached, so the app's concurrent detail/episodes/playback calls cannot triple the season fan-out.",
-      "limitations": [
-        "Some episodes are not yet encoded for every locale; unavailable locales are simply omitted.",
-        "Playlists are AES-128 encrypted HLS, which the player handles natively."
-      ]
-    },
     "kickassanime": {
       "purpose": "KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks.",
       "metadata": "KickAssAnime's own public JSON API for catalogue, languages and paged episode lists.",

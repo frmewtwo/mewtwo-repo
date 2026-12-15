@@ -37,7 +37,6 @@ const SAMPLE_EPISODES = {
   animeav1: "animeav1://one-piece/1",
   animeonsen: "animeonsen://1",
   animeheaven: "animeheaven://episode/0pqfl/11/cf25aa7bb9a41fc8a571e052be1e4ffd",
-  uniquestream: "uniquestream://episode/NzCTSBgz/35cwtCen/TVaAL7TI",
   kickassanime: "kickassanime://episode/mahou-shoujo-ikusei-keikaku-restart-1748/ep-10-739775/ja-JP",
   "2dhive": "2dhive://episode/52588/1/sub",
   zoko: "zoko://episode/21/1/sub",

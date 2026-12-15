@@ -1670,60 +1670,6 @@
     ]
   },
   {
-    "id": "uniquestream",
-    "name": "UniqueStream",
-    "version": "1.0.2",
-    "type": "anime",
-    "lang": "en",
-    "file": "providers/uniquestream.js",
-    "logo": "https://www.google.com/s2/favicons?sz=256&domain=anime.uniquestream.net",
-    "nsfw": false,
-    "settings": [
-      {
-        "key": "audioMode",
-        "label": "Audio tracks",
-        "description": "Show both the original Japanese audio and dubs when available, or filter to one.",
-        "type": "enum",
-        "default": "both",
-        "options": [
-          {
-            "value": "both",
-            "label": "Sub and dub"
-          },
-          {
-            "value": "sub",
-            "label": "Sub only"
-          },
-          {
-            "value": "dub",
-            "label": "Dub only"
-          }
-        ]
-      },
-      {
-        "key": "requestTimeoutMs",
-        "label": "Request timeout",
-        "description": "Maximum wait for each UniqueStream API request.",
-        "type": "enum",
-        "default": "12000",
-        "options": [
-          {
-            "value": "6000",
-            "label": "6 seconds"
-          },
-          {
-            "value": "12000",
-            "label": "12 seconds"
-          },
-          {
-            "value": "18000",
-            "label": "18 seconds"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "kickassanime",
     "name": "KickAssAnime",
     "version": "1.0.1",

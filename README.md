@@ -14,7 +14,7 @@ grateful to include your work here, with full credit.
 <a href="https://raw.githubusercontent.com/frmewtwo/mewtwo-repo/main/index.json">
   <img src="https://img.shields.io/badge/Add%20to-Zangetsu-8B5CF6?style=for-the-badge&logo=github&logoColor=white" alt="Add this repository to Zangetsu" />
 </a>
-<img src="https://img.shields.io/badge/Sources-32-8B5CF6?style=for-the-badge" alt="32 published sources" />
+<img src="https://img.shields.io/badge/Sources-31-8B5CF6?style=for-the-badge" alt="31 published sources" />
 
 <sub>Paste the manifest URL into <b>Zangetsu → Settings → Sources → Add repo</b></sub>
 
@@ -25,8 +25,8 @@ grateful to include your work here, with full credit.
 # Mewtwo Repo
 
 A collection of third-party JavaScript source integrations for
-[Zangetsu](https://github.com/Spyou/Zangetsu). It publishes **32 sources** —
-26 anime and 6 movie/TV — as plain provider scripts plus a manifest the app
+[Zangetsu](https://github.com/Spyou/Zangetsu). It publishes **31 sources** —
+25 anime and 6 movie/TV — as plain provider scripts plus a manifest the app
 reads. The repository is maintained by [frmewtwo](https://github.com/frmewtwo).
 
 This repository contains source code only. It does not host, store, mirror or
@@ -55,9 +55,9 @@ is legal for you and you are of legal age.
 
 | | Count | Notes |
 |:--|--:|:--|
-| Anime sources | 26 | Including **H-Pack (8-in-1)**, the first source flagged NSFW |
+| Anime sources | 25 | Including **H-Pack (8-in-1)**, the first source flagged NSFW |
 | Movie and TV sources | 6 | Including the CineStream and Jellyfin integrations |
-| **Total** | **32** | Exact versions and setup requirements live in the [source catalogue](docs/EXTENSIONS.md) |
+| **Total** | **31** | Exact versions and setup requirements live in the [source catalogue](docs/EXTENSIONS.md) |
 
 Most sources are ready to use. A few need a URL, an add-on list or your own
 server credentials — [SOURCE_CONFIGURATION.md](docs/SOURCE_CONFIGURATION.md)

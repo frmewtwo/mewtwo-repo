@@ -15,11 +15,11 @@ Every source published by this repository, with the exact version in the manifes
 | | Count | Sources |
 |:--|--:|:--|
 | 🟢 Ready to use | 15 | No settings, no credentials. |
-| 🔵 Ready with defaults | 13 | Settings exist and every default works. |
+| 🔵 Ready with defaults | 12 | Settings exist and every default works. |
 | 🟡 Optional credentials | 1 | Works as installed; a key unlocks extra hosts. |
 | 🟠 Requires configuration | 2 | A URL or add-on list must be entered. |
 | 🔴 Requires an account or server | 1 | Needs your own server and login. |
-| **Total** | **32** | 26 anime · 6 movie and TV |
+| **Total** | **31** | 25 anime · 6 movie and TV |
 
 ---
 
@@ -55,7 +55,6 @@ Every source published by this repository, with the exact version in the manifes
 | [AoiFansub](#aoifansub) | anime | ro | `1.0.0` | 🟢 Ready to use | Romanian anime fansub catalogue with multi-host HLS and MP4 extraction. |
 | [H-Pack (8-in-1)](#h-pack-8-in-1) | anime | en | `1.2.2` | 🟢 Ready to use | An eight-site adult anime catalogue that searches Oppai.stream, Hanimu, Hentaimama, HStream, HentaiOcean, Haho, HentaiBros and Hentaverse as one source and merges matches by title. |
 | [AnimeHeaven](#animeheaven) | anime | en | `1.0.1` | 🔵 Ready with defaults | AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles. |
-| [UniqueStream](#uniquestream) | anime | en | `1.0.2` | 🔵 Ready with defaults | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
 | [KickAssAnime](#kickassanime) | anime | en | `1.0.1` | 🔵 Ready with defaults | KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks. |
 | [2DHive](#2dhive) | anime | en | `1.0.1` | 🔵 Ready with defaults | 2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers. |
 | [Zoko](#zoko) | anime | en | `1.0.2` | 🔵 Ready with defaults | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
@@ -267,7 +266,7 @@ All enabled providers run concurrently under a hard 18 second playback budget, a
 
 ---
 
-## Anime sources (26)
+## Anime sources (25)
 
 ### AnimeSuge
 
@@ -734,31 +733,6 @@ Episode anchors carry a per-episode gate key that the site's own script stores a
 - Subtitles are hardcoded into the MP4 files; there are no separate subtitle tracks to toggle.
 - The upstream host frequently resets connections, so catalogue loads can be slower than other sources.
 
-### UniqueStream
-
-`id: uniquestream` · `v1.0.2` · anime · en · not flagged NSFW
-
-| Field | Value |
-|:--|:--|
-| **Purpose** | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
-| **Metadata** | UniqueStream's own public JSON API (/api/v1) for catalogue, seasons and episodes. |
-| **Setup** | 🔵 Ready with defaults — Audio mode and request timeout both ship with working defaults. |
-| **Settings** | 2 exposed |
-
-| Setting | Type | Default | Choices |
-|:--|:--|:--|:--|
-| Audio tracks (`audioMode`) | enum | `both` | Sub and dub, Sub only, Dub only |
-| Request timeout (`requestTimeoutMs`) | enum | `12000` | 6 seconds, 12 seconds, 18 seconds |
-
-**Behaviour**
-
-Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode. Identical concurrent requests share one fetch behind a bounded-concurrency limiter, and detail builds are shared and briefly cached, so the app's concurrent detail/episodes/playback calls cannot triple the season fan-out.
-
-**Limitations**
-
-- Some episodes are not yet encoded for every locale; unavailable locales are simply omitted.
-- Playlists are AES-128 encrypted HLS, which the player handles natively.
-
 ### KickAssAnime
 
 `id: kickassanime` · `v1.0.1` · anime · en · not flagged NSFW
@@ -912,8 +886,6 @@ https://www.neoani…` |
 | `concurrency` | CineStream | enum | `16` |
 | `includeDownloadLinks` | CineStream | bool | `false` |
 | `requestTimeoutMs` | AnimeHeaven | enum | `12000` |
-| `audioMode` | UniqueStream | enum | `both` |
-| `requestTimeoutMs` | UniqueStream | enum | `12000` |
 | `audioMode` | KickAssAnime | enum | `both` |
 | `requestTimeoutMs` | KickAssAnime | enum | `12000` |
 | `audioMode` | 2DHive | enum | `both` |

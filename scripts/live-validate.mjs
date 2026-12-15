@@ -31,7 +31,6 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 // Search terms chosen per provider so the first result is a known series.
 const CASES = {
   animeheaven: { query: "Solo Leveling", pick: "sub" },
-  uniquestream: { query: "Kaiju No. 8", pick: "sub" },
   kickassanime: { query: "Solo Leveling", pick: "sub" },
   "2dhive": { query: "Kaiju No. 8", pick: "sub" },
   zoko: { query: "One Piece", pick: "sub" }
