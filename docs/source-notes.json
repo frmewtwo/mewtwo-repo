@@ -393,6 +393,30 @@
       "limitations": [
         "Episode lists are fetched per audio language; very long-running shows take longer to open."
       ]
+    },
+    "2dhive": {
+      "purpose": "2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers.",
+      "metadata": "2DHive's own catalogue pages and /api/search, keyed by MAL id.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page. Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.",
+      "limitations": [
+        "The BabaStream and ani.pm servers listed by 2DHive are deliberately not used: BabaStream gates resolution behind a proof-of-work CAPTCHA and ani.pm behind a partner-player session.",
+        "Dub episodes that MegaPlay does not carry return no streams instead of falling back to the sub track."
+      ]
+    },
+    "zoko": {
+      "purpose": "AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers.",
+      "metadata": "AniList's public GraphQL API for discovery (with idMal mapping); Zoko's embed player for streams.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.",
+      "limitations": [
+        "Titles AniList cannot map to a MyAnimeList id are not listed, because the embed cannot address them.",
+        "Episode lists are synthetic from AniList totals, so airing shows gain new episodes as AniList updates."
+      ]
     }
   }
 }

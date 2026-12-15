@@ -15,11 +15,11 @@ Every source published by this repository, with the exact version in the manifes
 | | Count | Sources |
 |:--|--:|:--|
 | 🟢 Ready to use | 15 | No settings, no credentials. |
-| 🔵 Ready with defaults | 11 | Settings exist and every default works. |
+| 🔵 Ready with defaults | 13 | Settings exist and every default works. |
 | 🟡 Optional credentials | 1 | Works as installed; a key unlocks extra hosts. |
 | 🟠 Requires configuration | 2 | A URL or add-on list must be entered. |
 | 🔴 Requires an account or server | 1 | Needs your own server and login. |
-| **Total** | **30** | 24 anime · 6 movie and TV |
+| **Total** | **32** | 26 anime · 6 movie and TV |
 
 ---
 
@@ -57,6 +57,8 @@ Every source published by this repository, with the exact version in the manifes
 | [AnimeHeaven](#animeheaven) | anime | en | `1.0.0` | 🔵 Ready with defaults | AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles. |
 | [UniqueStream](#uniquestream) | anime | en | `1.0.0` | 🔵 Ready with defaults | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
 | [KickAssAnime](#kickassanime) | anime | en | `1.0.0` | 🔵 Ready with defaults | KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks. |
+| [2DHive](#2dhive) | anime | en | `1.0.0` | 🔵 Ready with defaults | 2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers. |
+| [Zoko](#zoko) | anime | en | `1.0.0` | 🔵 Ready with defaults | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
 
 ---
 
@@ -265,7 +267,7 @@ All enabled providers run concurrently under a hard 18 second playback budget, a
 
 ---
 
-## Anime sources (24)
+## Anime sources (26)
 
 ### AnimeSuge
 
@@ -781,6 +783,56 @@ Search is a POST to /api/search; detail reads /show/<slug>, available audio lang
 
 - Episode lists are fetched per audio language; very long-running shows take longer to open.
 
+### 2DHive
+
+`id: 2dhive` · `v1.0.0` · anime · en · not flagged NSFW
+
+| Field | Value |
+|:--|:--|
+| **Purpose** | 2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers. |
+| **Metadata** | 2DHive's own catalogue pages and /api/search, keyed by MAL id. |
+| **Setup** | 🔵 Ready with defaults — Audio mode and request timeout both ship with working defaults. |
+| **Settings** | 2 exposed |
+
+| Setting | Type | Default | Choices |
+|:--|:--|:--|:--|
+| Audio tracks (`audioMode`) | enum | `both` | Sub and dub, Sub only, Dub only |
+| Request timeout (`requestTimeoutMs`) | enum | `12000` | 6 seconds, 12 seconds, 18 seconds |
+
+**Behaviour**
+
+Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page. Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.
+
+**Limitations**
+
+- The BabaStream and ani.pm servers listed by 2DHive are deliberately not used: BabaStream gates resolution behind a proof-of-work CAPTCHA and ani.pm behind a partner-player session.
+- Dub episodes that MegaPlay does not carry return no streams instead of falling back to the sub track.
+
+### Zoko
+
+`id: zoko` · `v1.0.0` · anime · en · not flagged NSFW
+
+| Field | Value |
+|:--|:--|
+| **Purpose** | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
+| **Metadata** | AniList's public GraphQL API for discovery (with idMal mapping); Zoko's embed player for streams. |
+| **Setup** | 🔵 Ready with defaults — Audio mode and request timeout both ship with working defaults. |
+| **Settings** | 2 exposed |
+
+| Setting | Type | Default | Choices |
+|:--|:--|:--|:--|
+| Audio tracks (`audioMode`) | enum | `both` | Sub and dub, Sub only, Dub only |
+| Request timeout (`requestTimeoutMs`) | enum | `12000` | 6 seconds, 12 seconds, 18 seconds |
+
+**Behaviour**
+
+Search and detail resolve titles through AniList and keep only titles with a MyAnimeList mapping, which is what the Zoko embed is addressed by. The embed page carries its player config base64-XOR-obfuscated; decoding it locally yields the HLS manifest, backup source, subtitle tracks and chapters in one request. Stream URLs are resolved fresh per request and never cached.
+
+**Limitations**
+
+- Titles AniList cannot map to a MyAnimeList id are not listed, because the embed cannot address them.
+- Episode lists are synthetic from AniList totals, so airing shows gain new episodes as AniList updates.
+
 ---
 
 ## Settings reference
@@ -863,6 +915,10 @@ https://www.neoani…` |
 | `requestTimeoutMs` | UniqueStream | enum | `12000` |
 | `audioMode` | KickAssAnime | enum | `both` |
 | `requestTimeoutMs` | KickAssAnime | enum | `12000` |
+| `audioMode` | 2DHive | enum | `both` |
+| `requestTimeoutMs` | 2DHive | enum | `12000` |
+| `audioMode` | Zoko | enum | `both` |
+| `requestTimeoutMs` | Zoko | enum | `12000` |
 
 ---
 

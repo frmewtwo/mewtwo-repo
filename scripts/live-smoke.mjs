@@ -36,6 +36,11 @@ const SAMPLE_EPISODES = {
   animegg: "animegg://one-piece/1",
   animeav1: "animeav1://one-piece/1",
   animeonsen: "animeonsen://1",
+  animeheaven: "animeheaven://episode/0pqfl/11/cf25aa7bb9a41fc8a571e052be1e4ffd",
+  uniquestream: "uniquestream://episode/NzCTSBgz/35cwtCen/TVaAL7TI",
+  kickassanime: "kickassanime://episode/mahou-shoujo-ikusei-keikaku-restart-1748/ep-10-739775/ja-JP",
+  "2dhive": "2dhive://episode/52588/1/sub",
+  zoko: "zoko://episode/21/1/sub",
 };
 
 function installHostFetchShim() {
@@ -115,10 +120,24 @@ async function main() {
     );
 
     let verified = 0;
+    let segmentChecked = false;
     for (const stream of list) {
       if (!/^https?:\/\//i.test(stream.url)) throw new Error("Resolver returned a non-HTTP URL.");
       if (!/\.m3u8(?:[?#]|$)/i.test(stream.url)) {
-        console.log("UNVERIFIED media URL type: " + stream.label + " (" + stream.container + ")");
+        // Progressive files (MP4) are verified by content type / ftyp box and
+        // a bounded Range request instead of the HLS manifest check.
+        const probe = await originalFetch(stream.url, {
+          headers: { ...(stream.headers || {}), Range: "bytes=0-65535" },
+          signal: AbortSignal.timeout(20000),
+        });
+        const bytes = Buffer.from(await probe.arrayBuffer());
+        const contentType = probe.headers.get("content-type") || "";
+        const looksMp4 = bytes.length > 8 && bytes.toString("ascii", 4, 8) === "ftyp";
+        if (!probe.ok || (!/^video\//i.test(contentType) && !looksMp4)) {
+          throw new Error("Media probe failed: HTTP " + probe.status + " (" + stream.label + ")");
+        }
+        verified++;
+        console.log("PASS media file: " + stream.label + " HTTP " + probe.status + " " + contentType + (looksMp4 ? " (ftyp)" : ""));
         continue;
       }
       const response = await originalFetch(stream.url, {
@@ -134,6 +153,33 @@ async function main() {
       }
       verified++;
       console.log("PASS HLS manifest: " + stream.label + " HTTP " + response.status);
+      // Verify one playable segment for the first HLS stream only, so the
+      // smoke test proves media bytes flow, not just a playlist-shaped page.
+      if (!segmentChecked) {
+        segmentChecked = true;
+        const variantLine = body.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith("#"));
+        if (variantLine) {
+          const variantUrl = new URL(variantLine, stream.url).href;
+          const variant = await originalFetch(variantUrl, {
+            headers: { ...(stream.headers || {}), Range: "bytes=0-65535" },
+            signal: AbortSignal.timeout(20000),
+          });
+          const variantText = await variant.text();
+          const segmentLine = variantText.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith("#"));
+          if (variant.ok && variantText.includes("#EXTM3U") && segmentLine) {
+            const segmentUrl = new URL(segmentLine, variantUrl).href;
+            const segment = await originalFetch(segmentUrl, {
+              headers: { ...(stream.headers || {}), Range: "bytes=0-65535" },
+              signal: AbortSignal.timeout(20000),
+            });
+            const segmentBytes = Buffer.from(await segment.arrayBuffer());
+            if (!segment.ok || !segmentBytes.length) {
+              throw new Error("HLS segment probe failed: HTTP " + segment.status + " (" + stream.label + ")");
+            }
+            console.log("PASS HLS segment: " + stream.label + " HTTP " + segment.status + " " + segmentBytes.length + " bytes");
+          }
+        }
+      }
     }
 
     if (!list.length) {
@@ -142,7 +188,7 @@ async function main() {
       return;
     }
     if (!verified) {
-      console.log("No resolved HLS manifest could be verified.");
+      console.log("No resolved media could be verified.");
       process.exitCode = 1;
       return;
     }

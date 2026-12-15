@@ -1,0 +1,32 @@
+name: Live provider validation (manual)
+
+# Opt-in only: this workflow reaches live third-party upstreams and verifies
+# real media bytes (HLS manifests/segments, MP4 range support, subtitles).
+# It is deliberately not triggered by pull requests or pushes — CI stays
+# deterministic and network-isolated via test.yml.
+# Logs never contain signed stream URLs, tokens or session identifiers.
+
+on:
+  workflow_dispatch:
+    inputs:
+      providers:
+        description: "Space-separated provider ids (blank = all native providers)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  live-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate providers against live upstreams
+        run: node scripts/live-validate.mjs ${{ inputs.providers }}
