@@ -358,6 +358,41 @@
         "No account or credential is used, so region blocks and age gates applied by a host cannot be bypassed."
       ],
       "credit": "H-Pack was created and generously shared by ajisth69 — https://github.com/ajisth69"
+    },
+    "animeheaven": {
+      "purpose": "AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles.",
+      "metadata": "AnimeHeaven's own catalogue pages.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Only a request-timeout setting exists, and its default already works.",
+      "credentials": [],
+      "behaviour": "Episode anchors carry a per-episode gate key that the site's own script stores as a cookie; the provider sends that same page-derived cookie value over ordinary HTTPS and reads the native MP4 source URLs from the gate response. Streams are resolved fresh on every request, de-duplicated across mirrors, and labelled sub with no subtitle tracks because the subtitles are burned in. Transient connection resets are retried a bounded number of times.",
+      "limitations": [
+        "Subtitles are hardcoded into the MP4 files; there are no separate subtitle tracks to toggle.",
+        "The upstream host frequently resets connections, so catalogue loads can be slower than other sources."
+      ]
+    },
+    "uniquestream": {
+      "purpose": "UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs.",
+      "metadata": "UniqueStream's own public JSON API (/api/v1) for catalogue, seasons and episodes.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached.",
+      "limitations": [
+        "Some episodes are not yet encoded for every locale; unavailable locales are simply omitted.",
+        "Playlists are AES-128 encrypted HLS, which the player handles natively."
+      ]
+    },
+    "kickassanime": {
+      "purpose": "KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks.",
+      "metadata": "KickAssAnime's own public JSON API for catalogue, languages and paged episode lists.",
+      "setup": "ready-with-defaults",
+      "setupNote": "Audio mode and request timeout both ship with working defaults.",
+      "credentials": [],
+      "behaviour": "Search is a POST to /api/search; detail reads /show/<slug>, available audio languages come from /show/<slug>/language, and episodes are paged per language. Each episode lists player servers; the cat-player embed page carries the HLS manifest and subtitle tracks, returned with the Referer/Origin headers its CDN requires. The master playlist preserves adaptive renditions and its audio group, so quality and multi-audio selection stay with the player.",
+      "limitations": [
+        "Episode lists are fetched per audio language; very long-running shows take longer to open."
+      ]
     }
   }
 }
