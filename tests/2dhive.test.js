@@ -47,6 +47,7 @@ const detailHtml = [
   '<html><head>',
   '<meta property="og:title" content="Watch Mock Show Online Free">',
   '<meta property="og:image" content="https://img.example/mock-wide.jpg">',
+  '<script type="application/ld+json">{"numberOfEpisodes":4}</script>',
   '</head><body>',
   '<h1>Mock Show</h1>',
   '<a href="/genre?genre=Action">Action</a>',
@@ -102,8 +103,10 @@ async function main() {
 
   const detail = await provider.getDetail('52588', {});
   assert.equal(detail.title, 'Mock Show');
+  // SSR rail links only episodes 1-2, but the page reports 4 total;
+  // missing numbers are synthesized (playback is MAL-addressed anyway).
   assert.deepEqual(detail.episodes.map((e) => [e.number, e.category]),
-    [[1, 'sub'], [1, 'dub'], [2, 'sub'], [2, 'dub']]);
+    [[1, 'sub'], [1, 'dub'], [2, 'sub'], [2, 'dub'], [3, 'sub'], [3, 'dub'], [4, 'sub'], [4, 'dub']]);
   const ep1 = detail.episodes[0];
   assert.deepEqual(provider._parseEpisode(ep1.url), { malId: '52588', number: 1, category: 'sub' });
 

@@ -91,6 +91,12 @@ async function main() {
   const found = await provider.search('Mock Show', 1, {});
   assert.equal(found.length, 1);
   assert.equal(found[0].id, 'mock-show-1234');
+  // Raw upstream statuses crash the app's search normalization; every
+  // emitted status must be in its enum.
+  assert.equal(found[0].status, 'completed');
+  assert.equal(provider._statusOf('currently_airing'), 'ongoing');
+  assert.equal(provider._statusOf('finished_airing'), 'completed');
+  assert.equal(provider._statusOf('something-else'), 'unknown');
   assert.equal(found[0].cover, 'https://kaa.lt/image/poster/mock-hq.jpg');
   const searchReq = requests.find((r) => r.url === 'https://kaa.lt/api/search');
   assert.equal(searchReq.options.method, 'POST');
@@ -98,6 +104,7 @@ async function main() {
 
   const detail = await provider.getDetail('mock-show-1234', {});
   assert.equal(detail.title, 'Mock Show');
+  assert.equal(detail.status, 'completed');
   // 3 sub episodes across 2 pages + 1 dub episode, sub before dub per number.
   assert.deepEqual(detail.episodes.map((e) => [e.number, e.category]),
     [[1, 'sub'], [1, 'dub'], [2, 'sub'], [3, 'sub']]);

@@ -7,7 +7,7 @@
 // Titles AniList cannot map to a MAL id cannot be addressed by the embed, so
 // they are filtered out rather than listed as dead rows.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'zoko';
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var SITE = 'https://zokoanime.video';
 var ANILIST = 'https://graphql.anilist.co';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
@@ -127,6 +127,16 @@ function _titleOf(media) {
   var t = (media && media.title) || {};
   return t.english || t.romaji || t.native || '';
 }
+// The app only accepts ongoing|completed|hiatus|cancelled|unknown; raw
+// AniList values (FINISHED, RELEASING, …) crash its search normalization.
+function _statusOf(raw) {
+  var s = String(raw || '').toUpperCase();
+  if (s === 'FINISHED') return 'completed';
+  if (s === 'RELEASING' || s === 'NOT_YET_RELEASED') return 'ongoing';
+  if (s === 'HIATUS') return 'hiatus';
+  if (s === 'CANCELLED' || s === 'CANCELED') return 'cancelled';
+  return 'unknown';
+}
 function _result(media) {
   if (!media || !media.idMal || !_titleOf(media)) return null;
   var cover = (media.coverImage && (media.coverImage.extraLarge || media.coverImage.large)) || null;
@@ -140,7 +150,7 @@ function _result(media) {
     score: typeof media.averageScore === 'number' ? media.averageScore : null,
     malId: Number(media.idMal),
     episodesCount: media.episodes || null,
-    status: media.status ? String(media.status).toLowerCase() : 'unknown'
+    status: _statusOf(media.status)
   };
 }
 function _rows(list) {
@@ -353,6 +363,6 @@ if (typeof module !== 'undefined' && module.exports) {
     getHome: getHome, popular: popular, search: search,
     getDetail: getDetail, getEpisodes: getEpisodes,
     getVideoSources: getVideoSources, getStreams: getStreams, getLinks: getLinks,
-    _parseEpisode: _parseEpisode, _zokoConfig: _zokoConfig, _result: _result, _episodeCount: _episodeCount
+    _parseEpisode: _parseEpisode, _zokoConfig: _zokoConfig, _result: _result, _episodeCount: _episodeCount, _statusOf: _statusOf
   };
 }

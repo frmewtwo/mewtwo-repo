@@ -8,7 +8,7 @@
 // also yields subtitle tracks and intro/outro markers. Stream URLs are
 // resolved fresh per request and never cached.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : '2dhive';
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var SITE = 'https://2dhive.com';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
 var CACHE = {};
@@ -237,6 +237,21 @@ function getDetail(url, opts) {
     }
     var numbers = _episodeNumbers(html);
     if (!numbers.length) throw new Error('2DHive returned no episodes for this title');
+    // The SSR rail only links the first chunk of episodes (24 of One
+    // Piece's 1180); the full total is in the page's structured data.
+    // Episode playback is addressed by global MAL number, so the missing
+    // numbers are synthesized up to that total instead of truncating the
+    // show at the rail's first chunk.
+    var total = Number((html.match(/"numberOfEpisodes":\s*(\d+)/) || [])[1] || 0) ||
+      Number((html.match(/all\s+(\d+)\s+episodes/i) || [])[1] || 0);
+    if (total > numbers[numbers.length - 1] && total <= 5000) {
+      var have = {};
+      numbers.forEach(function (n) { have[n] = 1; });
+      for (var missing = 1; missing <= total; missing++) {
+        if (!have[missing]) numbers.push(missing);
+      }
+      numbers.sort(function (a, b) { return a - b; });
+    }
     var episodes = [];
     numbers.forEach(function (n) {
       if (cfg.audioMode !== 'dub') episodes.push(_episode(id, n, 'sub'));

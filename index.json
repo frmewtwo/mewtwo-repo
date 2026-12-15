@@ -1639,7 +1639,7 @@
   {
     "id": "animeheaven",
     "name": "AnimeHeaven",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "anime",
     "lang": "en",
     "file": "providers/animeheaven.js",
@@ -1672,7 +1672,7 @@
   {
     "id": "uniquestream",
     "name": "UniqueStream",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "anime",
     "lang": "en",
     "file": "providers/uniquestream.js",
@@ -1726,7 +1726,7 @@
   {
     "id": "kickassanime",
     "name": "KickAssAnime",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "anime",
     "lang": "en",
     "file": "providers/kickassanime.js",
@@ -1780,7 +1780,7 @@
   {
     "id": "2dhive",
     "name": "2DHive",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "anime",
     "lang": "en",
     "file": "providers/2dhive.js",
@@ -1834,7 +1834,7 @@
   {
     "id": "zoko",
     "name": "Zoko",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "anime",
     "lang": "en",
     "file": "providers/zoko.js",

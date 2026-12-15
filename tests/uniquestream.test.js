@@ -104,7 +104,12 @@ async function main() {
   assert.equal(detail.title, 'Mock Show');
   assert.deepEqual(detail.genres, ['Action']);
   assert.equal(detail.episodes.length, 3, 'episodes merge across seasons');
-  assert.deepEqual(detail.episodes.map((e) => e.number), [1, 2, 1]);
+  // Season 2 here is a single-episode special whose API number restarts at
+  // 1. It is moved after the main run and renumbered so numbers are unique
+  // and monotone — the app picks episodes positionally, and a colliding
+  // special at position 1 was fetched instead of the real episode 1.
+  assert.deepEqual(detail.episodes.map((e) => e.number), [1, 2, 3]);
+  assert.deepEqual(detail.episodes.map((e) => e.apiNumber), [1, 2, 1]);
   const ep1 = detail.episodes[0];
   assert.deepEqual(provider._parseEpisode(ep1.url),
     { seriesId: 'SERIES1', seasonId: 'SEASON1', episodeId: 'EP1' });

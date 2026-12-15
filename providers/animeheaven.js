@@ -9,7 +9,7 @@
 // The host frequently resets connections, so transient failures get a small
 // bounded retry; stream URLs are resolved fresh on every call, never cached.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'animeheaven';
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var SITE = 'https://animeheaven.me';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
 var CACHE = {};
@@ -93,12 +93,13 @@ function _get(url, referer, cookie) {
   function attempt(n) {
     return _fetchOnce(url, headers).catch(function (err) {
       var status = Number(err && err.status || 0);
-      // Connection resets are this host's normal failure mode, so transient
-      // network errors get several attempts. An HTTP status is a definitive
-      // answer from the server and is not retried into a storm.
-      var budget = status ? 1 : 5;
+      // Connection resets are this host's normal failure mode (measured on
+      // device: four resets before one success), so transient network errors
+      // get several attempts. An HTTP status is a definitive answer from the
+      // server and is not retried into a storm.
+      var budget = status ? 1 : 8;
       if (n < budget) {
-        return new Promise(function (resolve) { setTimeout(resolve, 250 * (n + 1)); })
+        return new Promise(function (resolve) { setTimeout(resolve, 200 * (n + 1)); })
           .then(function () { return attempt(n + 1); });
       }
       throw err;
@@ -271,40 +272,21 @@ function _parseEpisode(value) {
   return { id: id, number: Number(match[2]), key: key };
 }
 function _mp4Sources(html) {
+  // The gate page ships commented-out <source> elements first — a site intro
+  // bumper and a "&bot" trap source. Parsing those put the intro first in
+  // the stream list and the player played it instead of the episode, so
+  // comments are stripped before anything is read. Only live sources count.
+  var live = String(html || '').replace(/<!--[\s\S]*?-->/g, ' ');
   var out = [], seen = {};
   var re = /<source\s+src='(https:[^']+\.mp4[^']*)'/gi;
   var match;
-  while ((match = re.exec(String(html || ''))) !== null) {
+  while ((match = re.exec(live)) !== null) {
     var url = _decode(match[1]);
     if (seen[url]) continue;
     seen[url] = 1;
     out.push(url);
   }
   return out;
-}
-function _qualityFromDisposition(value) {
-  var match = String(value || '').match(/\[(\d{3,4})p\]/i) || String(value || '').match(/(\d{3,4})p/i);
-  return match ? match[1] + 'p' : 'Auto';
-}
-function _probeQuality(url) {
-  try {
-    return fetch(url, {
-      method: 'HEAD',
-      headers: { 'User-Agent': UA, 'Referer': SITE + '/' },
-      timeoutMs: 6000
-    }).then(function (response) {
-      var headers = (response && response.headers) || {};
-      var disposition = '';
-      if (typeof headers.get === 'function') disposition = headers.get('content-disposition') || '';
-      else {
-        var wanted = 'content-disposition';
-        Object.keys(headers).forEach(function (k) {
-          if (k.toLowerCase() === wanted) disposition = String(headers[k] || '');
-        });
-      }
-      return disposition ? _qualityFromDisposition(disposition) : 'Auto';
-    }).catch(function () { return 'Auto'; });
-  } catch (e) { return Promise.resolve('Auto'); }
 }
 function getVideoSources(episodeUrl, opts) {
   var episode;
@@ -315,16 +297,17 @@ function getVideoSources(episodeUrl, opts) {
       var sources = _mp4Sources(html);
       if (!sources.length) throw new Error('AnimeHeaven gate did not expose an MP4 source');
       var hdrs = { 'User-Agent': UA, 'Referer': SITE + '/' };
-      return _probeQuality(sources[0]).then(function (quality) {
-        return sources.map(function (url, i) {
-          var label = quality === 'Auto' ? 'AnimeHeaven MP4' : 'AnimeHeaven ' + quality;
-          return {
-            url: url, quality: quality, label: label,
-            type: 'mp4', container: 'mp4',
-            headers: hdrs, kind: 'sub', audio: 'sub', audioLang: 'ja',
-            subtitles: [], isActive: i === 0
-          };
-        });
+      // Quality is reported as Auto: the gate page does not state it, and
+      // probing the file with HEAD cost seconds per resolution (and once
+      // probed the commented-out intro source). The MP4 is the full encode;
+      // nothing is downscaled by labelling it Auto.
+      return sources.map(function (url, i) {
+        return {
+          url: url, quality: 'Auto', label: 'AnimeHeaven MP4',
+          type: 'mp4', container: 'mp4',
+          headers: hdrs, kind: 'sub', audio: 'sub', audioLang: 'ja',
+          subtitles: [], isActive: i === 0
+        };
       });
     })
     .catch(function (error) {

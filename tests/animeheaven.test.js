@@ -38,13 +38,19 @@ const detailHtml = [
   '</body></html>'
 ].join('\n');
 
-// The gate page lists the clean source, two error fallbacks and a duplicate.
+// The real gate page ships COMMENTED-OUT sources first: a site-intro bumper
+// and a "&bot" trap. Parsing those made the player open with the intro
+// instead of the episode (reported from device logs). Only live sources count;
+// after them come the clean source, an error fallback and a duplicate.
 const gateHtml = [
   '<html><body>',
+  "<!-- <video><source src='https://ct.animeheaven.me/video.mp4?INTROTOKEN&tok=9' type='video/mp4' onerror=\"xhr()\"></video>  -->",
+  "<!-- <video><source src='https://ct.animeheaven.me/video.mp4?KEYAAA&bot' type='video/mp4' onerror=\"xhr()\"></video>  -->",
+  "<video id='vid'>",
   "<source src='https://sr.animeheaven.me/video.mp4?KEYAAA&tok=1' type='video/mp4' onerror=\"xhr()\">",
   "<source src='https://ct.animeheaven.me/video.mp4?KEYAAA&tok=1&error' type='video/mp4' onerror=\"xhr()\">",
   "<source src='https://sr.animeheaven.me/video.mp4?KEYAAA&tok=1' type='video/mp4'>",
-  '</body></html>'
+  '</video></body></html>'
 ].join('\n');
 
 const requests = [];
@@ -108,14 +114,20 @@ async function main() {
   assert.deepEqual(provider._parseEpisode(ep1.url),
     { id: 'mockid1', number: 1, key: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
 
-  // Gate called with the page-derived cookie; MP4 sources deduped.
+  // Gate called with the page-derived cookie; commented-out intro/bot
+  // sources ignored, live MP4 sources deduped, clean source first.
   const streams = await provider.getVideoSources(ep1.url, {});
   assert.equal(streams.length, 2, 'duplicate source URLs must be removed');
+  assert.ok(!streams.some((s) => s.url.includes('INTROTOKEN')), 'commented intro source must never be returned');
+  assert.ok(!streams.some((s) => s.url.includes('&bot')), 'commented bot-trap source must never be returned');
+  assert.equal(streams[0].url, 'https://sr.animeheaven.me/video.mp4?KEYAAA&tok=1',
+    'first stream must be the live episode source, not the intro');
   const gateReq = requests.find((r) => r.url === 'https://animeheaven.me/gate.php');
   assert.equal(gateReq.options.headers.Cookie, 'key=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
   assert.equal(streams[0].container, 'mp4');
   assert.equal(streams[0].kind, 'sub');
-  assert.equal(streams[0].quality, '1080p', 'quality comes from the disposition filename');
+  assert.equal(streams[0].quality, 'Auto', 'gate page states no quality; do not invent one');
+  assert.ok(!requests.some((r) => r.options.method === 'HEAD'), 'no HEAD probe may delay resolution');
   assert.deepEqual(streams[0].subtitles, [], 'hardcoded subtitles mean no soft tracks');
   assert.match(streams[0].headers.Referer, /animeheaven\.me/);
 

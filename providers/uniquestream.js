@@ -7,7 +7,7 @@
 // stream labelled by its actual locale; the audio-mode setting filters
 // between the original (sub) and dubbed versions.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'uniquestream';
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var SITE = 'https://anime.uniquestream.net';
 var API = SITE + '/api/v1';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
@@ -198,9 +198,10 @@ function _seasonEpisodes(seasonId, seriesId, seasonNumber, expectedCount) {
       var url = 'uniquestream://episode/' + encodeURIComponent(seriesId) + '/' +
         encodeURIComponent(seasonId) + '/' + encodeURIComponent(ep.content_id);
       out.push({
-        id: url, url: url, number: number,
+        id: url, url: url, number: number, apiNumber: number,
         title: ep.title || ('Episode ' + number),
         category: 'sub', season: seasonNumber || null,
+        singleEpisodeSeason: Number(expectedCount) === 1,
         thumbnail: ep.image || null,
         sourceId: SOURCE_ID, type: 'anime'
       });
@@ -219,8 +220,22 @@ function getDetail(url, opts) {
       return _seasonEpisodes(season.content_id, id, season.season_number, season.episode_count);
     });
     return Promise.all(jobs).then(function (perSeason) {
-      var episodes = [];
-      perSeason.forEach(function (list) { episodes = episodes.concat(list); });
+      var merged = [];
+      perSeason.forEach(function (list) { merged = merged.concat(list); });
+      // Single-episode seasons are specials whose API numbering restarts at
+      // 1 (One Piece has several). The app resolves a canonical episode by
+      // POSITION in this list, so a special sitting ahead of, or colliding
+      // with, the real episode 1 makes playback fetch the special instead
+      // (observed on device: ep 1 resolved to a coming-soon special).
+      // Main-run seasons keep their order first, specials go last, and the
+      // merged list is renumbered 1..N so numbers are unique and monotone
+      // under any app-side reordering. The API number stays in apiNumber.
+      var episodes = merged.filter(function (e) { return !e.singleEpisodeSeason; })
+        .concat(merged.filter(function (e) { return !!e.singleEpisodeSeason; }));
+      episodes.forEach(function (entry, index) {
+        entry.number = index + 1;
+        delete entry.singleEpisodeSeason;
+      });
       var item = _result(j) || { id: id, url: id, title: j.title || id, type: 'anime', sourceId: SOURCE_ID };
       item.cover = _posterOf(j) || null;
       item.poster = item.cover;

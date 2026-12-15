@@ -365,7 +365,7 @@
       "setup": "ready-with-defaults",
       "setupNote": "Only a request-timeout setting exists, and its default already works.",
       "credentials": [],
-      "behaviour": "Episode anchors carry a per-episode gate key that the site's own script stores as a cookie; the provider sends that same page-derived cookie value over ordinary HTTPS and reads the native MP4 source URLs from the gate response. Streams are resolved fresh on every request, de-duplicated across mirrors, and labelled sub with no subtitle tracks because the subtitles are burned in. Transient connection resets are retried a bounded number of times.",
+      "behaviour": "Episode anchors carry a per-episode gate key that the site's own script stores as a cookie; the provider sends that same page-derived cookie value over ordinary HTTPS and reads the native MP4 source URLs from the gate response, ignoring the commented-out intro/bot sources the page also ships. Streams are resolved fresh on every request, de-duplicated across mirrors, and labelled sub with no subtitle tracks because the subtitles are burned in. Transient connection resets are retried a bounded number of times.",
       "limitations": [
         "Subtitles are hardcoded into the MP4 files; there are no separate subtitle tracks to toggle.",
         "The upstream host frequently resets connections, so catalogue loads can be slower than other sources."
@@ -377,7 +377,7 @@
       "setup": "ready-with-defaults",
       "setupNote": "Audio mode and request timeout both ship with working defaults.",
       "credentials": [],
-      "behaviour": "Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached.",
+      "behaviour": "Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode.",
       "limitations": [
         "Some episodes are not yet encoded for every locale; unavailable locales are simply omitted.",
         "Playlists are AES-128 encrypted HLS, which the player handles natively."
@@ -400,7 +400,7 @@
       "setup": "ready-with-defaults",
       "setupNote": "Audio mode and request timeout both ship with working defaults.",
       "credentials": [],
-      "behaviour": "Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page. Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.",
+      "behaviour": "Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page, with any episodes past the SSR rail's first chunk synthesized up to the total the page reports (playback is addressed by global MAL number). Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.",
       "limitations": [
         "The BabaStream and ani.pm servers listed by 2DHive are deliberately not used: BabaStream gates resolution behind a proof-of-work CAPTCHA and ani.pm behind a partner-player session.",
         "Dub episodes that MegaPlay does not carry return no streams instead of falling back to the sub track."

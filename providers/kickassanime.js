@@ -7,7 +7,7 @@
 // requires the embed Referer/Origin headers, which are preserved on every
 // stream. Signed/embedding URLs are resolved fresh per request, never cached.
 var SOURCE_ID = (typeof __SOURCE_ID !== 'undefined' && __SOURCE_ID) ? String(__SOURCE_ID) : 'kickassanime';
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var SITE = 'https://kaa.lt';
 var API = SITE + '/api';
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
@@ -123,6 +123,17 @@ function _bannerUrl(item) {
   if (banner && banner.hq) return SITE + '/image/banner/' + banner.hq + '.jpg';
   return '';
 }
+// The app only accepts ongoing|completed|hiatus|cancelled|unknown; the raw
+// upstream values (currently_airing, finished_airing) crash its search
+// normalization, so they are mapped here in one place.
+function _statusOf(raw) {
+  var s = String(raw || '').toLowerCase();
+  if (s === 'currently_airing' || s === 'airing' || s === 'releasing' || s === 'ongoing') return 'ongoing';
+  if (s === 'finished_airing' || s === 'finished' || s === 'completed' || s === 'ended') return 'completed';
+  if (s === 'hiatus') return 'hiatus';
+  if (s === 'cancelled' || s === 'canceled') return 'cancelled';
+  return 'unknown';
+}
 function _result(item) {
   if (!item || !item.slug || !(item.title_en || item.title)) return null;
   var cover = _posterUrl(item) || null;
@@ -132,7 +143,7 @@ function _result(item) {
     cover: cover, poster: cover,
     type: 'anime', sourceId: SOURCE_ID,
     year: item.year ? String(item.year) : null,
-    status: item.status ? String(item.status).toLowerCase() : 'unknown'
+    status: _statusOf(item.status)
   };
 }
 function _rows(list) {
@@ -266,7 +277,7 @@ function getDetail(url, opts) {
           item.banner = _bannerUrl(j) || null;
           item.description = j.synopsis || '';
           item.genres = Array.isArray(j.genres) ? j.genres : [];
-          item.status = j.status ? String(j.status).toLowerCase() : 'unknown';
+          item.status = _statusOf(j.status);
           if (j.year) item.year = String(j.year);
           item.episodes = episodes;
           item.episodeCount = episodes.length;
@@ -382,6 +393,6 @@ if (typeof module !== 'undefined' && module.exports) {
     getHome: getHome, popular: popular, search: search,
     getDetail: getDetail, getEpisodes: getEpisodes,
     getVideoSources: getVideoSources, getStreams: getStreams, getLinks: getLinks,
-    _parseEpisode: _parseEpisode, _embedMedia: _embedMedia, _result: _result, _kindOf: _kindOf
+    _parseEpisode: _parseEpisode, _embedMedia: _embedMedia, _result: _result, _kindOf: _kindOf, _statusOf: _statusOf
   };
 }

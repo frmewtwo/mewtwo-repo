@@ -86,11 +86,19 @@ async function main() {
   const found = await provider.search('Mock Piece', 1, {});
   assert.equal(found.length, 1);
   assert.equal(found[0].title, 'Mock Piece');
+  // Raw AniList statuses crash the app's search normalization; every
+  // emitted status must be in its enum.
+  assert.equal(found[0].status, 'ongoing');
+  assert.equal(provider._statusOf('FINISHED'), 'completed');
+  assert.equal(provider._statusOf('RELEASING'), 'ongoing');
+  assert.equal(provider._statusOf('NOT_YET_RELEASED'), 'ongoing');
+  assert.equal(provider._statusOf('CANCELLED'), 'cancelled');
   assert.equal(found[0].malId, 21);
   assert.equal(found[0].id, 'zoko://anime/21');
 
   const detail = await provider.getDetail('21', {});
   assert.equal(detail.malId, 21);
+  assert.equal(detail.status, 'ongoing');
   assert.equal(detail.episodes.length, 6, '3 episodes x sub+dub');
   assert.deepEqual(detail.episodes.map((e) => e.category), ['sub', 'dub', 'sub', 'dub', 'sub', 'dub']);
   const ep1 = detail.episodes[0];

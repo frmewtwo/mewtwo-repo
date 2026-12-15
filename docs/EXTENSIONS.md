@@ -54,11 +54,11 @@ Every source published by this repository, with the exact version in the manifes
 | [CineStream](#cinestream) | movie | en | `1.2.0` | 🟡 Optional credentials | An aggregate movie and TV source covering 62 HTTP providers plus Wyzie Subs. |
 | [AoiFansub](#aoifansub) | anime | ro | `1.0.0` | 🟢 Ready to use | Romanian anime fansub catalogue with multi-host HLS and MP4 extraction. |
 | [H-Pack (8-in-1)](#h-pack-8-in-1) | anime | en | `1.2.2` | 🟢 Ready to use | An eight-site adult anime catalogue that searches Oppai.stream, Hanimu, Hentaimama, HStream, HentaiOcean, Haho, HentaiBros and Hentaverse as one source and merges matches by title. |
-| [AnimeHeaven](#animeheaven) | anime | en | `1.0.0` | 🔵 Ready with defaults | AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles. |
-| [UniqueStream](#uniquestream) | anime | en | `1.0.0` | 🔵 Ready with defaults | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
-| [KickAssAnime](#kickassanime) | anime | en | `1.0.0` | 🔵 Ready with defaults | KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks. |
-| [2DHive](#2dhive) | anime | en | `1.0.0` | 🔵 Ready with defaults | 2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers. |
-| [Zoko](#zoko) | anime | en | `1.0.0` | 🔵 Ready with defaults | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
+| [AnimeHeaven](#animeheaven) | anime | en | `1.0.1` | 🔵 Ready with defaults | AnimeHeaven schedule and catalogue with direct progressive MP4 playback and hardcoded subtitles. |
+| [UniqueStream](#uniquestream) | anime | en | `1.0.1` | 🔵 Ready with defaults | UniqueStream catalogue with per-locale HLS playback, external subtitles and multi-audio dubs. |
+| [KickAssAnime](#kickassanime) | anime | en | `1.0.1` | 🔵 Ready with defaults | KickAssAnime catalogue with adaptive multi-audio HLS playback and subtitle tracks. |
+| [2DHive](#2dhive) | anime | en | `1.0.1` | 🔵 Ready with defaults | 2DHive catalogue (keyed by MyAnimeList id) with MegaPlay HLS playback, subtitles and intro/outro markers. |
+| [Zoko](#zoko) | anime | en | `1.0.1` | 🔵 Ready with defaults | AniList catalogue with Zoko embed playback keyed by MyAnimeList id, including subtitles and chapter markers. |
 
 ---
 
@@ -712,7 +712,7 @@ Kindly contributed by ajisth69 (https://github.com/ajisth69). Home, popular and 
 
 ### AnimeHeaven
 
-`id: animeheaven` · `v1.0.0` · anime · en · not flagged NSFW
+`id: animeheaven` · `v1.0.1` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
@@ -727,7 +727,7 @@ Kindly contributed by ajisth69 (https://github.com/ajisth69). Home, popular and 
 
 **Behaviour**
 
-Episode anchors carry a per-episode gate key that the site's own script stores as a cookie; the provider sends that same page-derived cookie value over ordinary HTTPS and reads the native MP4 source URLs from the gate response. Streams are resolved fresh on every request, de-duplicated across mirrors, and labelled sub with no subtitle tracks because the subtitles are burned in. Transient connection resets are retried a bounded number of times.
+Episode anchors carry a per-episode gate key that the site's own script stores as a cookie; the provider sends that same page-derived cookie value over ordinary HTTPS and reads the native MP4 source URLs from the gate response, ignoring the commented-out intro/bot sources the page also ships. Streams are resolved fresh on every request, de-duplicated across mirrors, and labelled sub with no subtitle tracks because the subtitles are burned in. Transient connection resets are retried a bounded number of times.
 
 **Limitations**
 
@@ -736,7 +736,7 @@ Episode anchors carry a per-episode gate key that the site's own script stores a
 
 ### UniqueStream
 
-`id: uniquestream` · `v1.0.0` · anime · en · not flagged NSFW
+`id: uniquestream` · `v1.0.1` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
@@ -752,7 +752,7 @@ Episode anchors carry a per-episode gate key that the site's own script stores a
 
 **Behaviour**
 
-Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached.
+Search, series detail and season episode lists are plain JSON. Playback is resolved fresh from /episode/<id>/media/hls/<locale>, whose response carries a signed playlist for every available audio locale plus external subtitle tracks; each locale becomes its own stream (Japanese original labelled sub, other locales dub). Signed playlist URLs are never cached. Single-episode special seasons (whose API numbering restarts at 1) are listed after the main run and the merged list is renumbered uniquely, so positional episode picking lands on the real episode.
 
 **Limitations**
 
@@ -761,7 +761,7 @@ Search, series detail and season episode lists are plain JSON. Playback is resol
 
 ### KickAssAnime
 
-`id: kickassanime` · `v1.0.0` · anime · en · not flagged NSFW
+`id: kickassanime` · `v1.0.1` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
@@ -785,7 +785,7 @@ Search is a POST to /api/search; detail reads /show/<slug>, available audio lang
 
 ### 2DHive
 
-`id: 2dhive` · `v1.0.0` · anime · en · not flagged NSFW
+`id: 2dhive` · `v1.0.1` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
@@ -801,7 +801,7 @@ Search is a POST to /api/search; detail reads /show/<slug>, available audio lang
 
 **Behaviour**
 
-Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page. Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.
+Search uses the site's JSON autocomplete endpoint; detail and episode lists come from the server-rendered anime page, with any episodes past the SSR rail's first chunk synthesized up to the total the page reports (playback is addressed by global MAL number). Playback uses only the MegaPlay server: the embed's getSourcesNew payload is AES-256-CBC encrypted and decrypted locally in pure JavaScript, yielding the HLS file, subtitle tracks and intro/outro markers. Stream URLs are resolved fresh per request.
 
 **Limitations**
 
@@ -810,7 +810,7 @@ Search uses the site's JSON autocomplete endpoint; detail and episode lists come
 
 ### Zoko
 
-`id: zoko` · `v1.0.0` · anime · en · not flagged NSFW
+`id: zoko` · `v1.0.1` · anime · en · not flagged NSFW
 
 | Field | Value |
 |:--|:--|
